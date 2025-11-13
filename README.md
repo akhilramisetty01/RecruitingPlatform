@@ -89,8 +89,9 @@ managementportal/
 ├── package.json
 ├── vite.config.js
 ├── tailwind.config.js
-├── FIREBASE_SETUP.md                     # Detailed Firebase setup guide
-└── QUICK_START.md                        # Quick Firebase setup guide
+├── DEPLOYMENT.md                         # Deployment guide
+├── GITHUB_SECRETS_SETUP.md              # GitHub secrets setup guide
+└── AUTHENTICATION_GUIDE.md              # Authentication system guide
 ```
 
 ## Build for Production
@@ -101,11 +102,16 @@ npm run build
 
 The built files will be in the `dist` directory.
 
+## Deployment
+
+**Deployment Guide:** See [DEPLOYMENT.md](./DEPLOYMENT.md) for detailed instructions on deploying to Firebase Hosting.
+
+**Quick Fix for "API key not valid" Error:**
+If you're seeing `auth/api-key-not-valid` errors after deployment, you need to configure GitHub Secrets. See [DEPLOYMENT.md](./DEPLOYMENT.md#step-2-configure-github-secrets) for step-by-step instructions.
+
 ## Firebase Setup
 
-**Quick Setup (5 minutes):** See [QUICK_START.md](./QUICK_START.md)
-
-**Detailed Setup Guide:** See [FIREBASE_SETUP.md](./FIREBASE_SETUP.md)
+For Firebase setup instructions, see the [Authentication Guide](./AUTHENTICATION_GUIDE.md) for authentication setup, or refer to Firebase Console documentation.
 
 ### Forms Implemented
 
