@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
+import { getStorage } from 'firebase/storage';
 
 // Firebase configuration
 // Validate that all required environment variables are set
@@ -70,6 +71,12 @@ const app = initializeApp(firebaseConfig);
 // Initialize services
 export const db = getFirestore(app);
 export const auth = getAuth(app);
+// Initialize storage with explicit bucket URL to ensure proper configuration
+// Handle both formats: with or without gs:// prefix
+const bucketUrl = requiredEnvVars.storageBucket.startsWith('gs://') 
+  ? requiredEnvVars.storageBucket 
+  : `gs://${requiredEnvVars.storageBucket}`;
+export const storage = getStorage(app, bucketUrl);
 
 export default app;
 
