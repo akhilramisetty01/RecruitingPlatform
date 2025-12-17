@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { GraduationCap, Calendar, Book, Award, Users, FileText, Upload, Download, Trash2, X, CheckCircle, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { uploadHandbook, getHandbooks, deleteHandbook } from '../services/handbookService';
-import NutrientViewer from '../components/NutrientViewer';
 
 export default function TrainingDevelopment() {
   const { isAdmin } = useAuth();
@@ -782,14 +781,6 @@ export default function TrainingDevelopment() {
               {(() => {
                 const isPDF = viewingHandbook.fileType === 'application/pdf' || 
                              viewingHandbook.fileName?.toLowerCase().endsWith('.pdf');
-                const isWordDoc = viewingHandbook.fileType === 'application/msword' ||
-                                viewingHandbook.fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-                                viewingHandbook.fileName?.toLowerCase().endsWith('.doc') ||
-                                viewingHandbook.fileName?.toLowerCase().endsWith('.docx');
-                const isExcel = viewingHandbook.fileType === 'application/vnd.ms-excel' ||
-                               viewingHandbook.fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-                               viewingHandbook.fileName?.toLowerCase().endsWith('.xls') ||
-                               viewingHandbook.fileName?.toLowerCase().endsWith('.xlsx');
 
                 if (isPDF) {
                   return (
@@ -798,14 +789,6 @@ export default function TrainingDevelopment() {
                       className="w-full h-full"
                       style={{ minHeight: '600px' }}
                       title={viewingHandbook.fileName}
-                    />
-                  );
-                } else if (isWordDoc || isExcel) {
-                  // Use Nutrient Web SDK for Word and Excel files (client-side, no public URL required)
-                  return (
-                    <NutrientViewer 
-                      documentUrl={viewingHandbook.downloadURL}
-                      fileName={viewingHandbook.fileName}
                     />
                   );
                 } else {
@@ -931,14 +914,6 @@ export default function TrainingDevelopment() {
               {(() => {
                 const isPDF = viewingTrainingPlan.fileType === 'application/pdf' || 
                              viewingTrainingPlan.fileName?.toLowerCase().endsWith('.pdf');
-                const isWordDoc = viewingTrainingPlan.fileType === 'application/msword' ||
-                                viewingTrainingPlan.fileType === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-                                viewingTrainingPlan.fileName?.toLowerCase().endsWith('.doc') ||
-                                viewingTrainingPlan.fileName?.toLowerCase().endsWith('.docx');
-                const isExcel = viewingTrainingPlan.fileType === 'application/vnd.ms-excel' ||
-                               viewingTrainingPlan.fileType === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' ||
-                               viewingTrainingPlan.fileName?.toLowerCase().endsWith('.xls') ||
-                               viewingTrainingPlan.fileName?.toLowerCase().endsWith('.xlsx');
 
                 if (isPDF) {
                   return (
@@ -947,14 +922,6 @@ export default function TrainingDevelopment() {
                       className="w-full h-full"
                       style={{ minHeight: '600px' }}
                       title={viewingTrainingPlan.fileName}
-                    />
-                  );
-                } else if (isWordDoc || isExcel) {
-                  // Use Nutrient Web SDK for Word and Excel files (client-side, no public URL required)
-                  return (
-                    <NutrientViewer 
-                      documentUrl={viewingTrainingPlan.downloadURL}
-                      fileName={viewingTrainingPlan.fileName}
                     />
                   );
                 } else {
