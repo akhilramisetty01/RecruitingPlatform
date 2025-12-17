@@ -17,7 +17,7 @@ import FacilitiesMaintenance from './pages/FacilitiesMaintenance';
 import AdminDashboard from './pages/AdminDashboard';
 import ExecutiveDashboard from './pages/ExecutiveDashboard';
 import DirectorView from './pages/DirectorView';
-
+console.log("Current Project ID:", import.meta.env.VITE_FIREBASE_PROJECT_ID);
 function Unauthorized() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">

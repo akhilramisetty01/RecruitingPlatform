@@ -22,7 +22,7 @@ const sanitizeFileName = (fileName) => {
 /**
  * Upload a handbook document to Firebase Storage
  */
-export const uploadHandbook = async (file, fileName) => {
+export const uploadHandbook = async (file, fileName, category = 'new-hire-manual') => {
   try {
     // Check if user is authenticated
     if (!auth.currentUser) {
@@ -57,9 +57,14 @@ export const uploadHandbook = async (file, fileName) => {
     // Get download URL
     const downloadURL = await getDownloadURL(snapshot.ref);
     
+    // Ensure fileName has extension - use originalFileName if fileName doesn't have one
+    const finalFileName = (fileName || file.name).includes('.') 
+      ? (fileName || file.name) 
+      : file.name;
+    
     // Save metadata to Firestore
     const docRef = await addDoc(collection(db, 'handbooks'), {
-      fileName: fileName || file.name, // Keep original name for display
+      fileName: finalFileName, // Keep original name with extension for display
       sanitizedFileName: sanitizedName, // Store sanitized name
       originalFileName: file.name,
       downloadURL: downloadURL,
@@ -67,14 +72,14 @@ export const uploadHandbook = async (file, fileName) => {
       fileType: file.type,
       fileSize: file.size,
       uploadedAt: serverTimestamp(),
-      category: 'new-hire-manual'
+      category: category
     });
     
     return { 
       success: true, 
       id: docRef.id,
       downloadURL: downloadURL,
-      fileName: fileName || file.name
+      fileName: finalFileName
     };
   } catch (error) {
     console.error('Error uploading handbook:', error);

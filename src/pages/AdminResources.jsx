@@ -49,7 +49,7 @@ export default function AdminResources() {
       }
       
       setSelectedFile(file);
-      setFileName(file.name.replace(/\.(doc|docx)$/i, ''));
+      setFileName(file.name);
       setUploadError(null);
       setUploadSuccess(false);
     }
@@ -302,6 +302,7 @@ export default function AdminResources() {
                       <div className="flex items-center gap-2 ml-4">
                         <a
                           href={template.downloadURL}
+                          download={template.fileName?.includes('.') ? template.fileName : (template.originalFileName || template.fileName)}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="btn-secondary flex items-center gap-2 text-sm"
