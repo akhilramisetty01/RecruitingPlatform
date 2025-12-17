@@ -9,6 +9,7 @@ import Operations from './pages/Operations';
 import HRPayroll from './pages/HRPayroll';
 import ComplianceLicensing from './pages/ComplianceLicensing';
 import TrainingDevelopment from './pages/TrainingDevelopment';
+import LeadershipResources from './pages/LeadershipResources';
 import MarketingCommunity from './pages/MarketingCommunity';
 import FinanceReporting from './pages/FinanceReporting';
 import AdminResources from './pages/AdminResources';
@@ -116,6 +117,16 @@ function App() {
               <ProtectedRoute>
                 <Layout>
                   <TrainingDevelopment />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/leadership-resources"
+            element={
+              <ProtectedRoute>
+                <Layout>
+                  <LeadershipResources />
                 </Layout>
               </ProtectedRoute>
             }

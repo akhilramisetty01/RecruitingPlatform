@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { GraduationCap, Calendar, Book, Award, Users, FileText, Upload, Download, Trash2, X, CheckCircle, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { uploadHandbook, getHandbooks, deleteHandbook } from '../services/handbookService';
 
 export default function TrainingDevelopment() {
   const { isAdmin } = useAuth();
+  const navigate = useNavigate();
   const [showNewHireManual, setShowNewHireManual] = useState(false);
   const [handbooks, setHandbooks] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -240,7 +242,12 @@ export default function TrainingDevelopment() {
             <h2 className="text-xl font-semibold">Leadership Resources</h2>
           </div>
           <p className="text-gray-600 mb-4">Access resources for leadership development.</p>
-          <button className="btn-primary">View Resources</button>
+          <button 
+            className="btn-primary"
+            onClick={() => navigate('/leadership-resources')}
+          >
+            View Resources
+          </button>
         </div>
       </div>
 
