@@ -52,9 +52,14 @@ export const uploadTemplate = async (file, fileName) => {
     // Get download URL
     const downloadURL = await getDownloadURL(snapshot.ref);
     
+    // Ensure fileName has extension - use originalFileName if fileName doesn't have one
+    const finalFileName = (fileName || file.name).includes('.') 
+      ? (fileName || file.name) 
+      : file.name;
+    
     // Save metadata to Firestore
     const docRef = await addDoc(collection(db, 'templates'), {
-      fileName: fileName || file.name, // Keep original name for display
+      fileName: finalFileName, // Keep original name with extension for display
       sanitizedFileName: sanitizedName, // Store sanitized name
       originalFileName: file.name,
       downloadURL: downloadURL,
@@ -69,7 +74,7 @@ export const uploadTemplate = async (file, fileName) => {
       success: true, 
       id: docRef.id,
       downloadURL: downloadURL,
-      fileName: fileName || file.name
+      fileName: finalFileName
     };
   } catch (error) {
     console.error('Error uploading template:', error);
