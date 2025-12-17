@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Lock, Users, MessageSquare, FileText, Key, Shield, Upload, Download, Trash2, X, CheckCircle, AlertCircle } from 'lucide-react';
 import { uploadTemplate, getTemplates, deleteTemplate } from '../services/templateService';
 
 export default function AdminResources() {
+  const navigate = useNavigate();
   const [showTemplates, setShowTemplates] = useState(false);
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -140,7 +142,12 @@ export default function AdminResources() {
             <h2 className="text-xl font-semibold">Executive Contact List</h2>
           </div>
           <p className="text-gray-600 mb-4">Access executive team contact information.</p>
-          <button className="btn-primary">View Contacts</button>
+          <button 
+            className="btn-primary"
+            onClick={() => navigate('/admin-resources/executive-contacts')}
+          >
+            View Contacts
+          </button>
         </div>
 
         <div className="card">

@@ -17,6 +17,7 @@ import FacilitiesMaintenance from './pages/FacilitiesMaintenance';
 import AdminDashboard from './pages/AdminDashboard';
 import ExecutiveDashboard from './pages/ExecutiveDashboard';
 import DirectorView from './pages/DirectorView';
+import ExecutiveContactList from './pages/ExecutiveContactList';
 console.log("Current Project ID:", import.meta.env.VITE_FIREBASE_PROJECT_ID);
 function Unauthorized() {
   return (
@@ -157,6 +158,16 @@ function App() {
               <ProtectedRoute allowedRoles={['admin', 'executive']}>
                 <Layout>
                   <AdminResources />
+                </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin-resources/executive-contacts"
+            element={
+              <ProtectedRoute allowedRoles={['admin', 'executive']}>
+                <Layout>
+                  <ExecutiveContactList />
                 </Layout>
               </ProtectedRoute>
             }
