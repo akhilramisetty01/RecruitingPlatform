@@ -18,6 +18,7 @@ import AdminDashboard from './pages/AdminDashboard';
 import ExecutiveDashboard from './pages/ExecutiveDashboard';
 import DirectorView from './pages/DirectorView';
 import ExecutiveContactList from './pages/ExecutiveContactList';
+import HiringDashboard from './pages/HiringDashboard';
 console.log("Current Project ID:", import.meta.env.VITE_FIREBASE_PROJECT_ID);
 function Unauthorized() {
   return (
@@ -179,6 +180,14 @@ function App() {
                 <Layout>
                   <FacilitiesMaintenance />
                 </Layout>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hiring-dashboard"
+            element={
+              <ProtectedRoute>
+                <HiringDashboard />
               </ProtectedRoute>
             }
           />
