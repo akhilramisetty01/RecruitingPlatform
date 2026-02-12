@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hiring Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Side Panel Styles */
+        .side-panel {
+            width: 320px;
+            background: #ffffff;
+            border-right: 1px solid #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .side-panel-header {
+            padding: 24px;
+            border-bottom: 1px solid #e5e7eb;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .side-panel-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .side-panel-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .side-panel-nav {
+            display: flex;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 16px;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 10px 16px;
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-tab:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-tab.active {
+            color: white;
+            border-bottom-color: white;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .side-panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .panel-section {
+            display: none;
+        }
+
+        .panel-section.active {
+            display: block;
+        }
+
+        .add-position-btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: background 0.2s;
+        }
+
+        .add-position-btn:hover {
+            background: #5568d3;
+        }
+
+        .positions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .position-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .position-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
+        }
+
+        .position-card.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .position-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .position-department {
+            font-size: 13px;
+            color: #6b7280;
+            margin-bottom: 8px;
+        }
+
+        .position-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        .position-status {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status-open {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-closed {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 20px;
+            color: white;
+        }
+
+        .stat-card.secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .dashboard-section {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .recent-positions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .recent-position-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .recent-position-info {
+            flex: 1;
+        }
+
+        .recent-position-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 4px;
+        }
+
+        .recent-position-meta {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .recent-position-item {
+            cursor: pointer;
+        }
+
+        .recent-position-item:hover {
+            background: #f3f4f6;
+            border-color: #667eea;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .main-header {
+            padding: 24px 32px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .main-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .main-header p {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .main-body {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #9ca3af;
+        }
+
+        .empty-state svg {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 24px;
+            opacity: 0.5;
+        }
+
+        .empty-state h3 {
+            font-size: 20px;
+            margin-bottom: 8px;
+            color: #6b7280;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        /* Form Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-header h3 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background: #f3f4f6;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        /* Position Details View */
+        .position-details {
+            background: white;
+            border-radius: 12px;
+            padding: 32px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-section {
+            margin-bottom: 32px;
+        }
+
+        .detail-section h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 12px;
+        }
+
+        .detail-label {
+            font-weight: 500;
+            color: #6b7280;
+            width: 140px;
+            flex-shrink: 0;
+        }
+
+        .detail-value {
+            color: #1f2937;
+            flex: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .side-panel {
+                width: 100%;
+                height: 40vh;
+                border-right: none;
+                border-bottom: 1px solid #e5e7eb;
+            }
+
+            .main-content {
+                height: 60vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Side Panel -->
+        <div class="side-panel">
+            <div class="side-panel-header">
+                <h2>Hiring Tracker</h2>
+                <p>Manage job postings and track recruitment</p>
+                <div class="side-panel-nav">
+                    <button class="nav-tab active" onclick="switchPanel('positions')">Open Positions</button>
+                    <button class="nav-tab" onclick="switchPanel('dashboard')">Hiring Dashboard</button>
+                </div>
+            </div>
+            <div class="side-panel-content">
+                <!-- Open Positions Section -->
+                <div class="panel-section active" id="positionsSection">
+                    <button class="add-position-btn" onclick="openAddPositionModal()">
+                        + Add New Position
+                    </button>
+                    <div class="positions-list" id="positionsList">
+                        <div class="loading">Loading positions...</div>
+                    </div>
+                </div>
+
+                <!-- Hiring Dashboard Section -->
+                <div class="panel-section" id="dashboardSection">
+                    <div class="dashboard-stats" id="dashboardStats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalPositions">0</div>
+                            <div class="stat-label">Total Positions</div>
+                        </div>
+                        <div class="stat-card secondary">
+                            <div class="stat-value" id="openPositions">0</div>
+                            <div class="stat-label">Open Positions</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-value" id="totalApplicants">0</div>
+                            <div class="stat-label">Total Applicants</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-value" id="pendingPositions">0</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-section">
+                        <h3>Recent Positions</h3>
+                        <div class="recent-positions" id="recentPositions">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-section">
+                        <h3>Positions by Department</h3>
+                        <div id="departmentBreakdown">
+                            <div class="loading">Loading...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="main-header">
+                <h1>Hiring Tracker</h1>
+                <p>Track and manage all job postings and recruitment activities</p>
+            </div>
+            <div class="main-body" id="mainBody">
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <h3>No position selected</h3>
+                    <p>Select a position from the side panel to view details</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Position Modal -->
+    <div class="modal" id="addPositionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Position</h3>
+                <button class="close-btn" onclick="closeAddPositionModal()">&times;</button>
+            </div>
+            <form id="addPositionForm" onsubmit="handleAddPosition(event)">
+                <div class="form-group">
+                    <label for="positionTitle">Job Title *</label>
+                    <input type="text" id="positionTitle" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="positionDepartment">Department *</label>
+                    <input type="text" id="positionDepartment" name="department" required>
+                </div>
+                <div class="form-group">
+                    <label for="positionLocation">Location</label>
+                    <input type="text" id="positionLocation" name="location">
+                </div>
+                <div class="form-group">
+                    <label for="positionType">Employment Type</label>
+                    <select id="positionType" name="type">
+                        <option value="Full-time">Full-time</option>
+                        <option value="Part-time">Part-time</option>
+                        <option value="Contract">Contract</option>
+                        <option value="Temporary">Temporary</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="positionStatus">Status</label>
+                    <select id="positionStatus" name="status">
+                        <option value="Open">Open</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Closed">Closed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="positionDescription">Job Description</label>
+                    <textarea id="positionDescription" name="description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="positionRequirements">Requirements</label>
+                    <textarea id="positionRequirements" name="requirements"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddPositionModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Position</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        // Import Firebase modules
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, getDocs, doc, getDoc, serverTimestamp, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+        // Load Firebase config from environment or parent window
+        async function loadFirebaseConfig() {
+            // First, try to get from window global (set by parent window)
+            if (window.FIREBASE_CONFIG) {
+                return window.FIREBASE_CONFIG;
+            }
+            
+            // Try to get from sessionStorage (set by parent window)
+            try {
+                const storedConfig = sessionStorage.getItem('FIREBASE_CONFIG');
+                if (storedConfig) {
+                    const config = JSON.parse(storedConfig);
+                    if (config.apiKey && !config.apiKey.includes('YOUR_')) {
+                        return config;
+                    }
+                }
+            } catch (e) {
+                console.log('Could not read from sessionStorage');
+            }
+            
+            // Try to get from parent window (if opened from React app)
+            try {
+                if (window.opener && window.opener.FIREBASE_CONFIG) {
+                    return window.opener.FIREBASE_CONFIG;
+                }
+            } catch (e) {
+                // Cross-origin restriction, continue to next option
+            }
+            
+            // Try to fetch from a config endpoint
+            try {
+                const response = await fetch('/firebase-config.json');
+                if (response.ok) {
+                    const config = await response.json();
+                    // Check if config has placeholder values
+                    if (config.apiKey && !config.apiKey.includes('YOUR_')) {
+                        return config;
+                    }
+                }
+            } catch (e) {
+                console.log('No config file found');
+            }
+            
+            // Last resort: try to read from meta tags or data attributes
+            const config = {};
+            const metaTags = document.querySelectorAll('meta[name^="firebase-"]');
+            metaTags.forEach(tag => {
+                const name = tag.getAttribute('name').replace('firebase-', '');
+                const value = tag.getAttribute('content');
+                if (name && value) {
+                    // Convert kebab-case to camelCase
+                    const camelName = name.replace(/-([a-z])/g, (g) => g[1].toUpperCase());
+                    config[camelName] = value;
+                }
+            });
+            
+            if (Object.keys(config).length > 0) {
+                return config;
+            }
+            
+            throw new Error('Firebase configuration not found. Please ensure Firebase is properly configured.');
+        }
+
+        // Load Firebase configuration
+        let firebaseConfig;
+        let app;
+        let db;
+        
+        async function initFirebase() {
+            try {
+                firebaseConfig = await loadFirebaseConfig();
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                
+                // Initialize the app
+                loadPositions();
+            } catch (error) {
+                console.error('Firebase initialization error:', error);
+                document.getElementById('positionsList').innerHTML = 
+                    '<div class="loading" style="color: #ef4444;">Firebase configuration error. Please check the console.</div>';
+                document.getElementById('mainBody').innerHTML = 
+                    '<div class="empty-state"><h3>Configuration Error</h3><p>Please ensure Firebase is properly configured.</p></div>';
+            }
+        }
+
+        // Initialize will be called by initFirebase()
+
+        // Global state
+        let selectedPositionId = null;
+        let positions = [];
+
+        // Load positions from Firestore
+        async function loadPositions() {
+            try {
+                const positionsListEl = document.getElementById('positionsList');
+                positionsListEl.innerHTML = '<div class="loading">Loading positions...</div>';
+
+                const positionsRef = collection(db, 'jobPositions');
+                const q = query(positionsRef, orderBy('createdAt', 'desc'));
+                const querySnapshot = await getDocs(q);
+
+                positions = [];
+                querySnapshot.forEach((doc) => {
+                    positions.push({ id: doc.id, ...doc.data() });
+                });
+
+                renderPositions();
+                updateDashboard();
+            } catch (error) {
+                console.error('Error loading positions:', error);
+                document.getElementById('positionsList').innerHTML = 
+                    '<div class="loading" style="color: #ef4444;">Error loading positions. Please refresh.</div>';
+            }
+        }
+
+        // Switch between panels
+        window.switchPanel = function(panel) {
+            // Update nav tabs
+            const tabs = document.querySelectorAll('.nav-tab');
+            tabs.forEach((tab, index) => {
+                tab.classList.remove('active');
+                if ((panel === 'positions' && index === 0) || (panel === 'dashboard' && index === 1)) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Update panel sections
+            document.querySelectorAll('.panel-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            if (panel === 'positions') {
+                document.getElementById('positionsSection').classList.add('active');
+            } else if (panel === 'dashboard') {
+                document.getElementById('dashboardSection').classList.add('active');
+                updateDashboard();
+            }
+        };
+
+        // Update dashboard statistics
+        function updateDashboard() {
+            if (!positions || positions.length === 0) {
+                document.getElementById('totalPositions').textContent = '0';
+                document.getElementById('openPositions').textContent = '0';
+                document.getElementById('totalApplicants').textContent = '0';
+                document.getElementById('pendingPositions').textContent = '0';
+                document.getElementById('recentPositions').innerHTML = '<div class="loading">No positions yet</div>';
+                document.getElementById('departmentBreakdown').innerHTML = '<div class="loading">No data available</div>';
+                return;
+            }
+
+            // Calculate statistics
+            const totalPositions = positions.length;
+            const openPositions = positions.filter(p => (p.status || 'Open').toLowerCase() === 'open').length;
+            const pendingPositions = positions.filter(p => (p.status || 'Open').toLowerCase() === 'pending').length;
+            const totalApplicants = positions.reduce((sum, p) => sum + (p.applicantsCount || 0), 0);
+
+            // Update stat cards
+            document.getElementById('totalPositions').textContent = totalPositions;
+            document.getElementById('openPositions').textContent = openPositions;
+            document.getElementById('totalApplicants').textContent = totalApplicants;
+            document.getElementById('pendingPositions').textContent = pendingPositions;
+
+            // Render recent positions (last 5)
+            renderRecentPositions();
+
+            // Render department breakdown
+            renderDepartmentBreakdown();
+        }
+
+        // Render recent positions
+        function renderRecentPositions() {
+            const recentPositionsEl = document.getElementById('recentPositions');
+            const recent = positions.slice(0, 5);
+
+            if (recent.length === 0) {
+                recentPositionsEl.innerHTML = '<div class="loading">No recent positions</div>';
+                return;
+            }
+
+            recentPositionsEl.innerHTML = recent.map(position => `
+                <div class="recent-position-item" onclick="selectPosition('${position.id}'); switchPanel('positions');">
+                    <div class="recent-position-info">
+                        <div class="recent-position-title">${escapeHtml(position.title || 'Untitled')}</div>
+                        <div class="recent-position-meta">
+                            ${escapeHtml(position.department || 'N/A')} • ${position.applicantsCount || 0} applicants
+                        </div>
+                    </div>
+                    <span class="position-status status-${(position.status || 'open').toLowerCase()}">
+                        ${escapeHtml(position.status || 'Open')}
+                    </span>
+                </div>
+            `).join('');
+        }
+
+        // Render department breakdown
+        function renderDepartmentBreakdown() {
+            const departmentBreakdownEl = document.getElementById('departmentBreakdown');
+            
+            // Count positions by department
+            const departmentCounts = {};
+            positions.forEach(position => {
+                const dept = position.department || 'Unspecified';
+                departmentCounts[dept] = (departmentCounts[dept] || 0) + 1;
+            });
+
+            if (Object.keys(departmentCounts).length === 0) {
+                departmentBreakdownEl.innerHTML = '<div class="loading">No department data</div>';
+                return;
+            }
+
+            // Sort by count (descending)
+            const sortedDepartments = Object.entries(departmentCounts)
+                .sort((a, b) => b[1] - a[1]);
+
+            departmentBreakdownEl.innerHTML = sortedDepartments.map(([dept, count]) => `
+                <div class="recent-position-item">
+                    <div class="recent-position-info">
+                        <div class="recent-position-title">${escapeHtml(dept)}</div>
+                        <div class="recent-position-meta">${count} ${count === 1 ? 'position' : 'positions'}</div>
+                    </div>
+                    <div style="font-size: 18px; font-weight: 600; color: #667eea;">${count}</div>
+                </div>
+            `).join('');
+        }
+
+        // Render positions in side panel
+        function renderPositions() {
+            const positionsListEl = document.getElementById('positionsList');
+            
+            if (positions.length === 0) {
+                positionsListEl.innerHTML = '<div class="loading">No positions yet. Add one to get started!</div>';
+                return;
+            }
+
+            positionsListEl.innerHTML = positions.map(position => `
+                <div class="position-card ${selectedPositionId === position.id ? 'active' : ''}" 
+                     onclick="selectPosition('${position.id}')">
+                    <div class="position-title">${escapeHtml(position.title || 'Untitled')}</div>
+                    <div class="position-department">${escapeHtml(position.department || 'N/A')}</div>
+                    <div class="position-meta">
+                        <span>${position.applicantsCount || 0} applicants</span>
+                        <span class="position-status status-${(position.status || 'open').toLowerCase()}">
+                            ${escapeHtml(position.status || 'Open')}
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Select a position
+        window.selectPosition = async function(positionId) {
+            selectedPositionId = positionId;
+            renderPositions();
+            
+            try {
+                const position = positions.find(p => p.id === positionId);
+                if (!position) {
+                    // Fetch from Firestore if not in cache
+                    const docRef = doc(db, 'jobPositions', positionId);
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        displayPositionDetails({ id: docSnap.id, ...docSnap.data() });
+                    } else {
+                        document.getElementById('mainBody').innerHTML = 
+                            '<div class="empty-state"><h3>Position not found</h3></div>';
+                    }
+                } else {
+                    displayPositionDetails(position);
+                }
+            } catch (error) {
+                console.error('Error loading position details:', error);
+                document.getElementById('mainBody').innerHTML = 
+                    '<div class="empty-state"><h3>Error loading position details</h3></div>';
+            }
+        };
+
+        // Display position details
+        function displayPositionDetails(position) {
+            const mainBody = document.getElementById('mainBody');
+            mainBody.innerHTML = `
+                <div class="position-details">
+                    <div class="detail-section">
+                        <h3>Position Information</h3>
+                        <div class="detail-row">
+                            <div class="detail-label">Job Title:</div>
+                            <div class="detail-value">${escapeHtml(position.title || 'N/A')}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Department:</div>
+                            <div class="detail-value">${escapeHtml(position.department || 'N/A')}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Location:</div>
+                            <div class="detail-value">${escapeHtml(position.location || 'N/A')}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Employment Type:</div>
+                            <div class="detail-value">${escapeHtml(position.type || 'N/A')}</div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Status:</div>
+                            <div class="detail-value">
+                                <span class="position-status status-${(position.status || 'open').toLowerCase()}">
+                                    ${escapeHtml(position.status || 'Open')}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <div class="detail-label">Created:</div>
+                            <div class="detail-value">${formatDate(position.createdAt)}</div>
+                        </div>
+                    </div>
+                    ${position.description ? `
+                        <div class="detail-section">
+                            <h3>Job Description</h3>
+                            <div class="detail-value" style="white-space: pre-wrap;">${escapeHtml(position.description)}</div>
+                        </div>
+                    ` : ''}
+                    ${position.requirements ? `
+                        <div class="detail-section">
+                            <h3>Requirements</h3>
+                            <div class="detail-value" style="white-space: pre-wrap;">${escapeHtml(position.requirements)}</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // Open add position modal
+        window.openAddPositionModal = function() {
+            document.getElementById('addPositionModal').classList.add('active');
+        };
+
+        // Close add position modal
+        window.closeAddPositionModal = function() {
+            document.getElementById('addPositionModal').classList.remove('active');
+            document.getElementById('addPositionForm').reset();
+        };
+
+        // Handle add position form submission
+        window.handleAddPosition = async function(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const positionData = {
+                title: formData.get('title'),
+                department: formData.get('department'),
+                location: formData.get('location') || '',
+                type: formData.get('type') || 'Full-time',
+                status: formData.get('status') || 'Open',
+                description: formData.get('description') || '',
+                requirements: formData.get('requirements') || '',
+                applicantsCount: 0,
+                createdAt: serverTimestamp()
+            };
+
+            try {
+                const submitBtn = event.target.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Adding...';
+
+                await addDoc(collection(db, 'jobPositions'), positionData);
+                
+                closeAddPositionModal();
+                await loadPositions();
+                
+                // Select the newly added position
+                if (positions.length > 0) {
+                    selectPosition(positions[0].id);
+                }
+            } catch (error) {
+                console.error('Error adding position:', error);
+                alert('Error adding position. Please try again.');
+            } finally {
+                const submitBtn = event.target.querySelector('button[type="submit"]');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Add Position';
+            }
+        };
+
+        // Utility functions
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDate(timestamp) {
+            if (!timestamp) return 'N/A';
+            try {
+                const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+                return date.toLocaleDateString('en-US', { 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+            } catch (e) {
+                return 'N/A';
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('addPositionModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAddPositionModal();
+            }
+        });
+
+        // Initialize Firebase when page loads
+        // Wait a bit to allow parent window to set FIREBASE_CONFIG
+        setTimeout(() => {
+            initFirebase();
+        }, 200);
+    </script>
+
+    <!-- Firebase Config Injection Script -->
+    <script>
+        // This script allows the parent React app to inject Firebase config
+        // The parent window sets window.FIREBASE_CONFIG after opening this window
+        // The module script above will pick it up during initialization
+    </script>
+</body>
+</html>
+

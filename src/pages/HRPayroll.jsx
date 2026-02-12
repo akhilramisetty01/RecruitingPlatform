@@ -7,6 +7,10 @@ export default function HRPayroll() {
   const [showNewHireForm, setShowNewHireForm] = useState(false);
   const [showTimeOffForm, setShowTimeOffForm] = useState(false);
 
+  const openHiringTracker = () => {
+    window.open('/hiring-dashboard', '_blank');
+  };
+
   return (
     <div className="space-y-8">
       <div>
@@ -67,7 +71,12 @@ export default function HRPayroll() {
             <h2 className="text-xl font-semibold">Job Posting Tracker</h2>
           </div>
           <p className="text-gray-600 mb-4">Track job postings and recruitment status.</p>
-          <button className="btn-primary">View Tracker</button>
+          <button 
+            onClick={openHiringTracker}
+            className="btn-primary"
+          >
+            View Tracker
+          </button>
         </div>
       </div>
 

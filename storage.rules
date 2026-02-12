@@ -21,6 +21,13 @@ service firebase.storage {
       allow delete: if isAuthenticated();
     }
     
+    // Resumes - authenticated users can read, only authenticated users can write
+    match /resumes/{fileName} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+      allow delete: if isAuthenticated();
+    }
+    
     // Default: deny all other access
     match /{allPaths=**} {
       allow read, write: if false;
