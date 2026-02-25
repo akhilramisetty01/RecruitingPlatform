@@ -1,4 +1,4 @@
-# Management Portal
+# RecruitingPlatform
 
 A comprehensive management portal built with React.js and Firebase, providing a centralized hub for operations, HR, compliance, training, and more.
 
