@@ -11,14 +11,14 @@ export const SCHOOLS = [
   'Fate'
 ];
 
-// Interview status options
+// Interview status options (same as Hiring Report columns)
 export const INTERVIEW_STATUSES = [
   'Pending',
   'Interview Scheduled',
   'Interview Attended',
-  'Selected',
   'Rejected',
-  'NoShow'
+  'NoShow',
+  'Hired'
 ];
 
 /**
